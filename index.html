@@ -2382,6 +2382,10 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
       <button class="inv-chip on" type="button" data-md="all">الكل مع بعض</button>
       <button class="inv-chip" type="button" data-md="split">قسّم على جانبين</button>
     </div>
+    <div id="invAllBox">
+      <label class="inv-lbl" for="invWant">عدد الضيوف المتوقع</label>
+      <input class="field" id="invWant" type="number" min="1" max="1000" inputmode="numeric" placeholder="مثال: 120">
+    </div>
     <div id="invSplitBox" class="hide">
       <div class="inv-grid2">
         <div>
@@ -2598,7 +2602,8 @@ var ATIInv = (function () {
       var capG = Math.max(0, Number(val("invCapG")) || 0);
       var capB = Math.max(0, Number(val("invCapB")) || 0);
       if (mode === "split" && (capG + capB) < 1) { msg("اكتب عدد كل جانب الأول.", "err"); state.busy = false; render(); return; }
-      var j = await post("/api/invite", { action: "create", data: d, owner: ownerKey(), mode: mode, capG: capG, capB: capB, by: String((typeof state !== "undefined" && state.user) || "") });
+      var want = mode === "split" ? (capG + capB) : Math.max(0, Number(val("invWant")) || 0);
+      var j = await post("/api/invite", { action: "create", data: d, owner: ownerKey(), mode: mode, capG: capG, capB: capB, want: want, by: String((typeof state !== "undefined" && state.user) || "") });
       var arr = mine();
       arr.unshift({ id: j.id, mk: j.mk, n: d.n, t: d.t, at: Date.now(), links: j.links });
       saveMine(arr);
@@ -2702,6 +2707,7 @@ var ATIInv = (function () {
         state.mode = md.getAttribute("data-md");
         Array.prototype.forEach.call(document.querySelectorAll("[data-md]"), function (b) { b.classList.toggle("on", b === md); });
         var sb = $("invSplitBox"); if (sb) sb.classList.toggle("hide", state.mode !== "split");
+        var ab = $("invAllBox"); if (ab) ab.classList.toggle("hide", state.mode === "split");
         render(); return;
       }
       var ph = e.target.closest ? e.target.closest("[data-ph]") : null;
@@ -3054,6 +3060,15 @@ var ATIOwner = (function () {
     }
   }
 
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (x) { return "٠١٢٣٤٥٦٧٨٩"[x]; }); }
+  function askText(x) {
+    if (x.mode === "split") {
+      var g = Number(x.capG) || 0, b = Number(x.capB) || 0;
+      return "طلب " + arNum(g) + " + " + arNum(b) + " ضيف (جانبين) — " + arNum(g + b) + " ضيف";
+    }
+    var w = Number(x.want) || 0;
+    return w ? ("طلب " + arNum(w) + " ضيف") : "طلب غير محدد";
+  }
   function render(list) {
     if (!list.length) { note('<p class="own-empty">مفيش دعوات متعملة لسه.</p>'); return; }
     var html = '<div class="own-empty" style="padding:0 0 10px">' + list.length + ' دعوة</div>';
@@ -3062,7 +3077,7 @@ var ATIOwner = (function () {
       var st = x.state === "approved" ? "معتمدة" : (x.price ? "متسعّرة" : "جديدة");
       return '<div class="own-row"><div class="who"><b>' + esc(x.n || "—") + '</b>'
         + '<small>من: ' + esc(x.by || "من غير حساب") + ' · ' + esc(x.t || "مناسبة") + ' · ' + esc(x.d || "من غير تاريخ") + '</small>'
-        + '<small>طلب ' + (x.mode === "split" ? "جانبين" : "دعوة واحدة") + ' · هيحضروا ' + (c.persons || 0) + ' فرد · مردوش ' + (c.wait || 0) + ' · ' + st + (x.price ? " · " + esc(x.price) : "") + '</small>'
+        + '<small>' + askText(x) + ' · هيحضروا ' + (c.persons || 0) + ' فرد · مردوش ' + (c.wait || 0) + ' · ' + st + (x.price ? " · " + esc(x.price) : "") + '</small>'
         + '<div style="display:flex;gap:6px;margin-top:6px">'
         + '<input class="inv-link" style="padding:6px;font-size:12px" id="pr_' + esc(x.id) + '" value="' + esc(x.price || "") + '" placeholder="السعر">'
         + '<button class="inv-mini" type="button" onclick="ATIOwner.setPrice(\'' + esc(x.id) + '\', document.getElementById(\'pr_' + esc(x.id) + '\').value, \'priced\')">حفظ</button>'
