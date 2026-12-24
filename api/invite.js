@@ -228,7 +228,7 @@ module.exports = async function handler(req, res) {
         return U.send(res, 200, {
           ok: true, build: BUILD, cap: freeCap(),
           inv: { id: meta.id, data: meta.data, at: meta.at, pub: meta.pub, mode: meta.mode || "all", capG: meta.capG || 0, capB: meta.capB || 0 },
-          guests: guests.map(function (g) { return { gid: g.gid, n: g.n, ph: g.ph || "", side: g.side || "", rsvp: g.rsvp, pax: g.pax || 1, at: g.at, upd: g.upd || g.at }; }),
+          guests: guests.map(function (g) { return { gid: g.gid, n: g.n, ph: g.ph || "", side: g.side || "", rsvp: g.rsvp, pax: g.pax || 1, meal: g.meal || "", at: g.at, upd: g.upd || g.at }; }),
           counts: counts(guests, await countOpens(id))
         });
       }
@@ -374,6 +374,7 @@ module.exports = async function handler(req, res) {
         gid: gid, n: name, ph: U.str(body.ph, 24) || (prev && prev.ph) || "",
         side: side || (prev && prev.side) || "",
         rsvp: coming, pax: coming === 1 ? pax : 0,
+        meal: U.str(body.meal, 20) || (prev && prev.meal) || "",
         at: (prev && prev.at) || Date.now(), upd: Date.now()
       };
       await blobPut("v3/" + id + "/g/" + gid + ".json", JSON.stringify(rec));
