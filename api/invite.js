@@ -250,7 +250,7 @@ module.exports = async function handler(req, res) {
         const guests = await loadGuests(id);
         return U.send(res, 200, {
           ok: true, build: BUILD, cap: freeCap(),
-          inv: { id: meta.id, data: meta.data, at: meta.at, pub: meta.pub, mode: meta.mode || "all", capG: meta.capG || 0, capB: meta.capB || 0 },
+          inv: { id: meta.id, data: meta.data, at: meta.at, pub: meta.pub, mode: meta.mode || "all", capG: meta.capG || 0, capB: meta.capB || 0, want: meta.want || "" },
           guests: guests.map(function (g) { return { gid: g.gid, n: g.n, ph: g.ph || "", side: g.side || "", rsvp: g.rsvp, pax: g.pax || 1, meal: g.meal || "", at: g.at, upd: g.upd || g.at }; }),
           counts: counts(guests, await countOpens(id))
         });
@@ -289,7 +289,8 @@ module.exports = async function handler(req, res) {
         o: ownerKey ? sha(ownerKey).slice(0, 24) : "",
         at: Date.now(), paid: null, pub: 1,
         by: U.str(body.by, 40), price: null, state: "new",
-        mode: mode, capG: mode === "split" ? capG : 0, capB: mode === "split" ? capB : 0
+        mode: mode, capG: mode === "split" ? capG : 0, capB: mode === "split" ? capB : 0,
+        want: mode === "split" ? (capG + capB) : (U.str(body.want, 6) || "")
       };
       await blobPut("v3/" + id + "/m.json", JSON.stringify(meta));
       await blobPut("v3/_all/" + id + ".json", JSON.stringify({
@@ -302,7 +303,7 @@ module.exports = async function handler(req, res) {
         : { all: b + "/#i/" + id };
       return U.send(res, 200, {
         ok: true, build: BUILD, id: id, mk: mk, cap: freeCap(),
-        mode: mode, capG: meta.capG, capB: meta.capB, links: links
+        mode: mode, capG: meta.capG, capB: meta.capB, want: meta.want || "", links: links
       });
     }
 
