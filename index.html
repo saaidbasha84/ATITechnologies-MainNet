@@ -873,12 +873,6 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
         <b>أدوات المستندات</b>
         <small>صوّر الورق ورتّب الصفحات وطلّع PDF واحد</small>
       </button>
-      <button class="tool paid" onclick="openTool('notes')">
-        <span class="pay-badge">مدفوع</span>
-        <div class="well w-d"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></div>
-        <b>تفريغ المحاضرات</b>
-        <small>سجّل المحاضرة والنص يتكتب، ومعاه أهم النقاط</small>
-      </button>
     </div>
     <div class="hint">الخدمات دي مش مجانية. التكلفة هتتحدد لما المحافظ تشغّل، ومفيش أي مبلغ بيتخصم دلوقتي.</div>
     <div class="foot">
@@ -1040,6 +1034,11 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
         <h3>مساعد المذاكرة</h3>
         <p class="hint" style="margin:0 0 10px">الصق نص الدرس، وهو هيطلعلك بطاقات مراجعة وأهم النقاط. كله على جهازك.</p>
         <textarea class="field" id="stIn" rows="6" placeholder="الصق نص الدرس هنا…"></textarea>
+        <label class="pick" style="margin-top:10px">
+          <input type="file" id="stPdf" accept="application/pdf,.pdf" onchange="ATIStudy.fromPdf(this)">
+          <span>أو ارفع الدرس PDF والنص يتقرأ لوحده</span>
+        </label>
+        <div id="stPdfMsg"></div>
         <button class="btn btn-teal" style="width:100%;margin-top:12px" onclick="ATIStudy.build()">جهّز البطاقات</button>
         <div id="stMsg"></div>
       </div>
@@ -1283,7 +1282,7 @@ function enter(name,guest){
 
 /* ================= navigation ================= */
 const SCREENS={compress:['scr-compress','ttlCompress','subCompress'],pdf:['scr-pdf','ttlPdf','subPdf'],
-conv:['scr-conv','ttlConv','subConv'],pray:['scr-pray','ttlPray','subPray'],bills:['scr-bills','ttlBills','subBills'],pdftxt:['scr-pdftxt','ttlPdfTxt','subPdfTxt'],photos:['scr-photos','ttlPhotos','subPhotos'],study:['scr-study','ttlStudy','subStudy'],docs:['scr-docs','ttlDocs','subDocs'],notes:['scr-notes','ttlNotes','subNotes']};
+conv:['scr-conv','ttlConv','subConv'],pray:['scr-pray','ttlPray','subPray'],bills:['scr-bills','ttlBills','subBills'],pdftxt:['scr-pdftxt','ttlPdfTxt','subPdfTxt'],photos:['scr-photos','ttlPhotos','subPhotos'],study:['scr-study','ttlStudy','subStudy'],docs:['scr-docs','ttlDocs','subDocs']};
 function showTool(name){
   const cfg=SCREENS[name]; if(!cfg) return;
   state.tool=name;
@@ -3143,6 +3142,38 @@ try {
   }
 
   window.ATIStudy = {
+    fromPdf: async function (input) {
+      var f = input && input.files && input.files[0];
+      if (!f) return;
+      say("stPdfMsg", "بنقرا الـ PDF…", "ok");
+      try {
+        if (!/pdf$/i.test(f.name) && f.type !== "application/pdf") throw new Error("not_pdf");
+        var lib = await loadPdfLib();
+        var buf = new Uint8Array(await f.arrayBuffer());
+        var doc = await lib.getDocument({ data: buf, disableFontFace: true, useSystemFonts: false, isEvalSupported: false }).promise;
+        var parts = [];
+        for (var i = 1; i <= doc.numPages; i++) {
+          var page = await doc.getPage(i);
+          var tc = await page.getTextContent();
+          var txt = pageLines(tc).map(lineText).join("\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+          if (txt) parts.push(txt);
+          page.cleanup();
+          await new Promise(function (r) { setTimeout(r, 0); });
+        }
+        try { doc.destroy(); } catch (e) {}
+        var all = parts.join("\n\n").trim();
+        if (all.replace(/\s/g, "").length < 60) {
+          say("stPdfMsg", "الملف مفيهوش نص مقروء (يمكن يكون صور ممسوحة). الصق النص يدوي.", "err");
+          return;
+        }
+        G("stIn").value = all;
+        say("stPdfMsg", "اتقرأ " + parts.length + " صفحة. راجع النص وبعدين اضغط جهّز البطاقات.", "ok");
+      } catch (e) {
+        say("stPdfMsg", "مقدرناش نقرا الملف. جرّب PDF تاني.", "err");
+      } finally {
+        try { input.value = ""; } catch (e) {}
+      }
+    },
     build: function () {
       var txt = (G("stIn").value || "").trim();
       if (txt.length < 60) { say("stMsg", "الصق نص الدرس الأول (٦٠ حرف على الأقل).", "err"); return; }
