@@ -208,7 +208,7 @@ module.exports = async function handler(req, res) {
         return U.send(res, 200, { ok: true, build: BUILD, list: mine });
       }
 
-      const id = U.str(q.d || q.id, 40);
+      const id = U.str(q.manage || q.d || q.id, 40);
       if (!id) return U.send(res, 400, { ok: false, error: "missing_id", build: BUILD });
       if (!/^[a-z0-9]{4,40}$/.test(id)) return U.send(res, 400, { ok: false, error: "bad_id", build: BUILD });
       const meta = await blobGet("v3/" + id + "/m.json");
@@ -283,15 +283,17 @@ module.exports = async function handler(req, res) {
     }
 
     const mk = U.str(body.mk, 60);
-    if (!mk || sha(mk).slice(0, 32) !== meta.mk) return U.send(res, 403, { ok: false, error: "bad_key", build: BUILD });
+    const keyOk = !!(mk && sha(mk).slice(0, 32) === meta.mk);
 
     if (action === "set") {
+      if (!keyOk) return U.send(res, 403, { ok: false, error: "bad_key", build: BUILD });
       meta.pub = body.published ? 1 : 0;
       await blobPut("v3/" + id + "/m.json", JSON.stringify(meta));
       return U.send(res, 200, { ok: true, build: BUILD, id: id, published: !!meta.pub });
     }
 
     if (action === "guests") {
+      if (!keyOk) return U.send(res, 403, { ok: false, error: "bad_key", build: BUILD });
       const list = Array.isArray(body.list) ? body.list.slice(0, 300) : [];
       const existing = await loadGuests(id);
       const have = {};
