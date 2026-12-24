@@ -2912,6 +2912,14 @@ var ATIRouter = (function () {
 })();
 window.addEventListener("hashchange", function () { try { renderRoute(); } catch (e) {} });
 </script>
+<script>
+/* أول تحميل مباشر على لينك دعوة أو لوحة: من غير hashchange */
+(function () {
+  function go() { try { renderRoute(); } catch (e) {} }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else setTimeout(go, 0);
+})();
+</script>
 
 <script>
 /* ATI v3 — عرض الدعوة من اللينك، ولوحة المالك، وتوجيه الصفحات. */
