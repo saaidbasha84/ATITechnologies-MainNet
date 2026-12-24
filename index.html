@@ -257,6 +257,7 @@ color:var(--ink-2);font-size:12.5px;font-weight:600;text-align:center}
 .stat-hero span{font-size:12.5px;color:var(--muted)}
 .icard .cd{font-size:12px;margin-top:6px;opacity:.75;letter-spacing:.5px}
 .live-note{max-width:420px;color:#9fb8b3;font-size:11.5px;text-align:center;line-height:1.8}
+.own-dbg{margin:10px 0;padding:10px;border:1px dashed #6b7f7a;border-radius:10px;color:#b9cfc9;font-size:11px;line-height:1.7;word-break:break-all;text-align:left;direction:ltr}
 </style>
 <!-- Pi Network SDK: لازم يتحمّل قبل أي Pi.init. التطبيق بيشتغل من غيره كمان. -->
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
@@ -1290,8 +1291,10 @@ function applyOwnerFree(){
 function ownProbe(){
   try{
     var b=document.getElementById('ownEntry'); if(!b) return;
-    if(String((state.user||'')).toLowerCase()!=='saaid1984'){ b.classList.add('hide'); return; }
-    ATIOwner.verify().then(function(ok){ if(ok) b.classList.remove('hide'); else b.classList.add('hide'); }).catch(function(){ b.classList.add('hide'); });
+    var who=String((typeof state!=='undefined' && state.user) || '');
+    if(!who){ b.classList.add('hide'); return; }
+    b.classList.remove('hide');
+    if(who.toLowerCase()!=='saaid1984'){ b.title='إدارة الموقع'; }
   }catch(e){}
 }
 function enter(name,guest){
@@ -3012,19 +3015,43 @@ var ATIOwner = (function () {
     } catch (e) { return ""; }
   }
 
+  function dbg(title, obj) {
+    var d = "";
+    try { d = JSON.stringify(obj); } catch (e) { d = String(obj); }
+    if (d && d.length > 400) d = d.slice(0, 400) + "…";
+    return '<div class="own-dbg"><b>' + esc(title) + '</b><br>' + esc(d) + '</div>';
+  }
   async function load() {
     show();
     note('<p class="own-empty">بنجهّز القايمة…</p>');
     var t = await piToken();
-    if (!t) { note('<p class="own-empty">الصفحة دي لصاحب التطبيق. لازم تتفتح من جوه Pi Browser بحساب saaid1984، وبعدها هتطلب تسجيل دخول Pi.</p>'); return; }
+    if (!t) {
+      note('<p class="own-empty">مفيش توكن من Pi. الصفحة دي لازم تتفتح من جوه Pi Browser، والمستخدم لازم يكون عامل تسجيل دخول.</p>'
+        + dbg("السبب", { step: "no_token", piSdk: !!(window.Pi && window.Pi.authenticate) }));
+      return;
+    }
+    var who = null;
+    try {
+      var wr = await fetch("/api/invite?whoami=1", { headers: { Authorization: "Bearer " + t }, cache: "no-store" });
+      who = await wr.json();
+    } catch (e) { who = { step: "client_network", detail: String(e && e.message || e) }; }
+    if (!who || who.owner !== true) {
+      note('<p class="own-empty">التوكن اللي معاك مش متأكد منه على السيرفر، فمش هعرض القايمة.</p>'
+        + dbg("تفاصيل للسيرفر", who || { step: "empty" }));
+      if (who && (who.step === "minepi_http_401" || who.step === "minepi_http_403")) { try { sessionStorage.removeItem("ati.pitoken"); } catch (e) {} }
+      return;
+    }
     try {
       var r = await fetch("/api/invite?admin=1", { headers: { Authorization: "Bearer " + t }, cache: "no-store" });
       var j = await r.json();
-      if (r.status === 401) { try { sessionStorage.removeItem("ati.pitoken"); } catch (e) {} note('<p class="own-empty">تسجيل الدخول بالـ Pi مش مكتمل. اقفل الصفحة وافتحها تاني.</p>'); return; }
-      if (r.status === 403) { note('<p class="own-empty">الحساب اللي داخل مش saaid1984، فالصفحة دي مش ليه.</p>'); return; }
-      if (!r.ok || j.ok === false) throw j;
+      if (!r.ok || j.ok === false) {
+        note('<p class="own-empty">السيرفر رفض يفتح القايمة.</p>' + dbg("الرد", j));
+        return;
+      }
       render(j.list || []);
-    } catch (e) { note('<p class="own-empty">مقدرناش نجيب القايمة دلوقتي. جرّب تاني.</p>'); }
+    } catch (e) {
+      note('<p class="own-empty">مقدرناش نجيب القايمة دلوقتي.</p>' + dbg("السبب", { step: "client_fetch", detail: String(e && e.message || e) }));
+    }
   }
 
   function render(list) {
@@ -3060,8 +3087,9 @@ var ATIOwner = (function () {
     var t = await piToken();
     if (!t) return false;
     try {
-      var r = await fetch("/api/invite?admin=1", { headers: { Authorization: "Bearer " + t }, cache: "no-store" });
-      return r.ok;
+      var r = await fetch("/api/invite?whoami=1", { headers: { Authorization: "Bearer " + t }, cache: "no-store" });
+      var j = await r.json();
+      return !!(j && j.owner === true);
     } catch (e) { return false; }
   }
   async function setPrice(id, price, state) {
