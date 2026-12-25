@@ -259,6 +259,9 @@ color:var(--ink-2);font-size:12.5px;font-weight:600;text-align:center}
 .live-note{max-width:420px;color:#9fb8b3;font-size:11.5px;text-align:center;line-height:1.8}
 .own-dbg{margin:10px 0;padding:10px;border:1px dashed #6b7f7a;border-radius:10px;color:#b9cfc9;font-size:11px;line-height:1.7;word-break:break-all;text-align:left;direction:ltr}
 .inv-closebar{width:100%;max-width:420px;display:flex;justify-content:flex-end;margin-bottom:-6px}
+.inv-price{background:rgba(255,140,60,.10);border:1px solid rgba(255,140,60,.35);border-radius:14px;padding:12px 14px;margin:12px 0 10px;display:flex;flex-direction:column;gap:4px;text-align:start}
+.inv-price b{font-size:15px;color:#ffb07a}
+.inv-price span{font-size:11.5px;color:#cbbfb5;line-height:1.8}
 </style>
 <!-- Pi Network SDK: لازم يتحمّل قبل أي Pi.init. التطبيق بيشتغل من غيره كمان. -->
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
@@ -824,6 +827,11 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
     <div id="remBanner" class="hide"></div>
     <div class="section-t" data-i18n="secTools">الأدوات</div>
     <div class="grid">
+      <button class="tool" onclick="openClaim()">
+        <div class="well w-c"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.5 16V8h3.2a2.6 2.6 0 0 1 0 5.2H9.5"/></svg></div>
+        <b>استلم باي تست</b>
+        <small>١ باي تجريبي على التيست نتوورك على حسابك</small>
+      </button>
       <button class="tool" onclick="openTool('compress')">
         <div class="well w-a"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/><path d="M12 3v11"/><path d="M8 7l4-4 4 4"/></svg></div>
         <b data-i18n="t1">ضغط الصور</b>
@@ -1145,7 +1153,7 @@ html[dir="rtl"] .go svg{transform:scaleX(-1)}
 
 <script>
 /* Pi SDK network switch: false = Production (Mainnet). Must stay false in the Mainnet build. */
-const ATI_CONFIG = { sandbox: false };
+const ATI_CONFIG = { sandbox: true };
 /* ================= i18n ================= */
 const I18N={
 ar:{gateSub:"صندوق أدوات رقمي: ملفاتك وصورك ومحوّلك ومواقيتك، كله في مكان واحد وبدون رفع لأي سيرفر.",
@@ -2340,6 +2348,126 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 
 
 /* ===== شاشة الدعوة نفسها ===== */
+
+/* ===== عائلة الكروت الفاتحة (كريمي/بلاش/أزرق/سيدج) — زي مراجع دعوات الفرح ===== */
+.icard.lt{background:#fbf6ec;color:#3b3126;border:1px solid #e6dcc6;box-shadow:0 10px 30px rgba(0,0,0,.10);padding:34px 22px 22px}
+.icard.lt::before{content:"";position:absolute;inset:8px;border:1px solid rgba(150,120,60,.45);border-radius:12px;pointer-events:none}
+.icard.lt .kick{color:#a8894f;opacity:1;letter-spacing:5px;font-size:10px}
+.icard.lt .nm{font-family:"Amiri","Times New Roman",serif;font-size:34px;font-weight:700;line-height:1.5;margin:12px 0 4px;color:#33291d}
+.icard.lt .nm .amp{display:inline-block;font-size:22px;color:#b08c4a;margin:0 8px;vertical-align:2px}
+.icard.lt .occ{font-size:12.5px;color:#8a7a5c;letter-spacing:1px}
+.icard.lt .rule{width:60px;height:1px;background:#c9b183;opacity:1;margin:14px auto;position:relative}
+.icard.lt .rule::after{content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%) rotate(45deg);width:8px;height:8px;background:#c9b183;opacity:.9}
+.icard.lt .dt,.icard.lt .pl{font-size:12.5px;font-weight:600;color:#4a3f2f;line-height:1.9;display:flex;align-items:center;justify-content:center;gap:6px;direction:rtl}
+.icard.lt .dt::before,.icard.lt .pl::before{content:"";width:13px;height:13px;flex:0 0 13px;background-repeat:no-repeat;background-size:13px 13px;opacity:.75}
+.icard.lt .dt::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a7a5c' stroke-width='1.6'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+.icard.lt .pl::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a7a5c' stroke-width='1.6'%3E%3Cpath d='M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.4'/%3E%3C/svg%3E")}
+.icard.lt .cd{font-size:11px;color:#a8894f;opacity:1;letter-spacing:1px;margin-top:2px}
+.icard.lt .ms{font-size:12px;color:#6b5f4b;line-height:2;margin-top:10px}
+.icard.lt .ft{margin-top:16px;color:#b3a184;letter-spacing:3px;opacity:1;font-size:8.5px}
+.icard.lt .info{margin-top:12px;background:#fff;border:1px solid rgba(150,120,60,.22);border-radius:12px;padding:10px 12px;box-shadow:0 2px 8px rgba(120,95,50,.06)}
+
+/* ١٠ زهور كريمي */
+.icard.s10{background:#fcf7ec}
+.icard.s10 .orn-c{position:absolute;width:104px;height:104px;opacity:.9}
+.icard.s10 .orn-c.tl{top:4px;inset-inline-start:4px}
+.icard.s10 .orn-c.tr{top:4px;inset-inline-end:4px;transform:scaleX(-1)}
+.icard.s10 .orn-c.bl{bottom:4px;inset-inline-start:4px;transform:scaleY(-1)}
+.icard.s10 .orn-c.br{bottom:4px;inset-inline-end:4px;transform:rotate(180deg)}
+/* ١١ بلاش */
+.icard.s11{background:linear-gradient(180deg,#fdf4f2,#fbeae7);border-color:#f0d9d5}
+.s11::before{border-color:rgba(190,120,130,.35)}
+.icard.s11 .nm{color:#7c3f47}
+.icard.s11 .mono{width:86px;height:86px;margin:2px auto 8px;display:flex;align-items:center;justify-content:center;
+  clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);
+  background:#fff;border:1px solid #e6c2c2;color:#c98a92;font-family:"Amiri",serif;font-size:26px}
+/* ١٢ ذهبي رقيق */
+.icard.s12{background:#fffdf6;border-color:#e8dcc0}
+.s12::before{inset:10px;border-color:rgba(176,140,74,.55)}
+.icard.s12 .nm{font-size:36px}
+.icard.s12 .dt,.s12 .pl{font-size:13px}
+/* ١٣ أزرق مغبر */
+.icard.s13{background:#f3f6f9;border-color:#d5e0e9;color:#33475b}
+.s13::before{border-color:rgba(90,120,150,.35)}
+.icard.s13 .nm{color:#33475b}
+.icard.s13 .kick{color:#7d95ad}
+.icard.s13 .rule{background:#a8bccd}
+.icard.s13 .rule::after{color:#a8bccd}
+.icard.s13 .dt::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d95ad' stroke-width='1.6'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+.icard.s13 .pl::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d95ad' stroke-width='1.6'%3E%3Cpath d='M12 21s7-6.3 7-11a7 7 0 10-14 0c0 4.7 7 11 7 11z'/%3E%3Ccircle cx='12' cy='10' r='2.4'/%3E%3C/svg%3E")}
+.icard.s13 .orn-c{position:absolute;width:110px;height:110px;opacity:.85}
+.icard.s13 .orn-c.tl{top:4px;inset-inline-start:4px}
+.icard.s13 .orn-c.tr{top:4px;inset-inline-end:4px;transform:scaleX(-1)}
+.icard.s13 .orn-c.bl{bottom:4px;inset-inline-start:4px;transform:scaleY(-1)}
+.icard.s13 .orn-c.br{bottom:4px;inset-inline-end:4px;transform:rotate(180deg)}
+/* ١٤ سيدج */
+.icard.s14{background:#f5f8f2;border-color:#dbe5d5;color:#33422f}
+.s14::before{border-color:rgba(110,140,100,.40);border-radius:16px}
+.icard.s14 .nm{color:#2f4029}
+.icard.s14 .kick{color:#7f9377}
+.icard.s14 .rule{background:#a9bd9f}
+.icard.s14 .rule::after{color:#a9bd9f}
+.icard.s14 .orn-c{position:absolute;width:96px;height:96px;opacity:.9}
+.icard.s14 .orn-c.tl{top:4px;inset-inline-start:4px}
+.icard.s14 .orn-c.tr{top:4px;inset-inline-end:4px;transform:scaleX(-1)}
+.icard.s14 .orn-c.bl{bottom:4px;inset-inline-start:4px;transform:scaleY(-1)}
+.icard.s14 .orn-c.br{bottom:4px;inset-inline-end:4px;transform:rotate(180deg)}
+/* ١٥ قوس وورد */
+.icard.s15{background:#fffaf7;border:1px solid #efdcd6;border-radius:120px 120px 16px 16px;padding:40px 20px 22px;overflow:hidden}
+.s15::before{inset:10px;border-color:rgba(200,150,150,.35);border-radius:140px 140px 12px 12px}
+.icard.s15 .nm{font-size:32px;color:#6d3f42}
+.icard.s15 .bloom2{position:absolute;width:86px;height:86px;opacity:.9}
+.icard.s15 .bloom2.tl{top:-8px;inset-inline-start:-8px}
+.icard.s15 .bloom2.br{bottom:-8px;inset-inline-end:-8px;transform:rotate(180deg)}
+
+
+/* ===== أنماط حسب المناسبة (نفس عائلة الأرضية الفاتحة) ===== */
+/* ١٦ عقيقة — هلال ونجوم، سيدج هادي */
+.icard.s16{background:#f7f9f4;border-color:#dde7d8}
+.icard.s16 .nm{color:#2f4030}
+.icard.s16 .kick{color:#88a07e}
+.icard.s16 .rule{background:#b8caae}
+.icard.s16 .rule::after{color:#b8caae}
+.icard.s16 .motif{margin:2px auto 8px;width:96px;height:46px;color:#9db493}
+/* ١٧ حنّة — إطار نقوش أخضر وذهبي */
+.icard.s17{background:#fdf8ee;border-color:#e2d3ae}
+.s17::before{inset:7px;border:1.5px solid rgba(58,92,72,.45);border-radius:10px}
+.icard.s17 .nm{color:#2f4a3a}
+.icard.s17 .kick{color:#8c6f37}
+.icard.s17 .rule{background:#c2a86a}
+.icard.s17 .rule::after{color:#c2a86a}
+.icard.s17 .motif{margin:0 auto 6px;width:100%;height:30px;color:#3a5c48;opacity:.9}
+/* ١٨ عقد قران — إطار هندسي إسلامي، ذهبي هادي */
+.icard.s18{background:#fffdf7;border-color:#e7dcc2}
+.s18::before{inset:9px;border:1px solid rgba(168,137,79,.55);border-radius:4px}
+.s18::after{content:"";position:absolute;inset:15px;border:1px dotted rgba(168,137,79,.45);border-radius:2px;pointer-events:none}
+.icard.s18 .nm{color:#3a3020;font-size:33px}
+.icard.s18 .kick{color:#a8894f;letter-spacing:7px}
+.icard.s18 .rule{background:#c9b183;width:44px}
+.icard.s18 .motif{margin:4px auto 4px;width:72px;height:72px;color:#b99a54;opacity:.9}
+/* ١٩ تخرج — إكليل غار وذهب */
+.icard.s19{background:#fcfaf2;border-color:#e6dcc4}
+.icard.s19 .nm{color:#2f2a1f;font-size:31px}
+.icard.s19 .kick{color:#a8894f;letter-spacing:6px}
+.icard.s19 .motif{margin:0 auto 6px;width:80px;height:80px;color:#b99a54}
+.icard.s19 .crest{display:inline-flex;align-items:center;gap:8px;margin-top:2px;font-size:10.5px;letter-spacing:2px;color:#a8894f}
+/* ٢٠ خطوبة — خاتمين، بلاش */
+.icard.s20{background:#fdf5f3;border-color:#f0dcd8}
+.s20::before{inset:8px;border:1px solid rgba(200,140,140,.40);border-radius:14px}
+.icard.s20 .nm{color:#7a4148;font-size:33px}
+.icard.s20 .kick{color:#c08d8d}
+.icard.s20 .rule{background:#d8a8a8;width:38px}
+.icard.s20 .rule::after{color:#d8a8a8}
+.icard.s20 .motif{margin:4px auto 8px;width:92px;height:46px;color:#c98a92}
+/* ٢١ عيد ميلاد — كونفيتي وذهبي دافي */
+.icard.s21{background:#fffcf5;border-color:#ecdfc8}
+.s21::before{inset:8px;border:1px dashed rgba(176,140,74,.45);border-radius:14px}
+.icard.s21 .nm{color:#4a3a24;font-size:32px}
+.icard.s21 .kick{color:#c09a52}
+.icard.s21 .rule{background:#dcc79a;width:34px}
+.icard.s21 .rule::after{color:#dcc79a}
+.icard.s21 .motif{margin:4px auto 8px;width:88px;height:42px;color:#d3a860}
+
 .inv-view{position:fixed;inset:0;z-index:95;overflow:auto;background:#0b1413;padding:22px 14px 40px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px}
 .inv-view>*{flex:0 0 auto}
 .inv-view::before,.inv-view::after{content:"";margin:auto}
@@ -2399,10 +2527,10 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 
     <div class="inv-grid2">
       <div>
-        <label class="inv-lbl">طريقة التوزيع</label>
+        <label class="inv-lbl">الدعوة لجانب واحد ولا جانبين؟</label>
     <div class="inv-chips" id="invMode">
-      <button class="inv-chip on" type="button" data-md="all">الكل مع بعض</button>
-      <button class="inv-chip" type="button" data-md="split">قسّم على جانبين</button>
+      <button class="inv-chip on" type="button" data-md="all">جانب واحد</button>
+      <button class="inv-chip" type="button" data-md="split">جانبين — أهل العريس وأهل العروسة</button>
     </div>
     <div id="invAllBox">
       <label class="inv-lbl" for="invWant">عدد الضيوف المتوقع</label>
@@ -2419,7 +2547,7 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
           <input class="field" id="invCapB" type="number" min="0" max="50" inputmode="numeric" placeholder="130">
         </div>
       </div>
-      <p class="inv-note" style="text-align:start;margin-top:6px">لينك لكل جانب، وكل لينك بيتقفل على عدده. مفيش لينك عام في الحالة دي.</p>
+      <p class="inv-note" style="text-align:start;margin-top:6px">لينك لأهل العريس ولينك لأهل العروسة، وكل لينك بيتقفل على عدده. مفيش لينك عام في الحالة دي.</p>
     </div>
 
     <label class="inv-lbl" for="invDate">التاريخ</label>
@@ -2459,11 +2587,24 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
       <button class="inv-chip" type="button" data-st="s7">أرابيسك</button>
       <button class="inv-chip" type="button" data-st="s8">إطار ذهبي</button>
       <button class="inv-chip" type="button" data-st="s9">قوس</button>
+      <button class="inv-chip" type="button" data-st="s10">زهور كريمي</button>
+      <button class="inv-chip" type="button" data-st="s11">بلاش</button>
+      <button class="inv-chip" type="button" data-st="s12">ذهبي رقيق</button>
+      <button class="inv-chip" type="button" data-st="s13">أزرق مغبر</button>
+      <button class="inv-chip" type="button" data-st="s14">سيدج</button>
+      <button class="inv-chip" type="button" data-st="s15">قوس وورد</button>
+      <button class="inv-chip" type="button" data-st="s16">عقيقة</button>
+      <button class="inv-chip" type="button" data-st="s17">حنة</button>
+      <button class="inv-chip" type="button" data-st="s18">عقد قران</button>
+      <button class="inv-chip" type="button" data-st="s19">تخرج</button>
+      <button class="inv-chip" type="button" data-st="s20">خطوبة</button>
+      <button class="inv-chip" type="button" data-st="s21">عيد ميلاد</button>
     </div>
     
     <div style="margin-top:14px" id="invPreview"></div>
-    <button class="inv-btn" type="button" id="invPay">انشر الدعوة</button>
-    <p class="inv-note" id="invPriceNote">الخدمة غير مجانية. التكلفة هتتحدد لما المحافظ تشغّل. مجانًا لحد ٥٠ ضيف دلوقتي.</p>
+    <p class="inv-price" id="invPriceNote"><b>خدمة مدفوعة</b><span>السعر هيتحدد لما محافظ Pi تشتغل. النشر دلوقتي مجاني.</span></p>
+    <button class="inv-btn" type="button" id="invPay">انشر الدعوة — مجانًا دلوقتي</button>
+    <p class="inv-note">الدعوة بتتنشر على طول من غير موافقة من حد. مجانًا لحد ٥٠ ضيف دلوقتي.</p>
     <p class="inv-msg" id="invMsgLine"></p>
     <div id="invResult"></div>
   </div>
@@ -2494,6 +2635,8 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
   </div>
   <div id="dashBody"></div>
 </div>
+  <div id="doorBody"></div>
+</div>
 
 <div class="own-page hide" id="ownPage">
   <div class="inv-top">
@@ -2507,7 +2650,7 @@ header.top .lang{background:var(--cream-chip);border-color:var(--cream-line);col
 <script>
 /* ATI v3 — دعوات إلكترونية: النشر من غير دفع، التخزين على السيرفر، وقايمة المدعوين. */
 var ATIInv = (function () {
-  var state = { occ: "زفاف", style: "s1", color: "teal", mode: "all", busy: false, cur: null };
+  var state = { occ: "زفاف", style: "s1", color: "teal", mode: "all", busy: false, cur: null, remote: null };
   var LS = "ati.invites.v3";      /* فهرس محلي بس: id + مفتاح الإدارة */
   var KEY = "ati.invite.key";     /* مفتاح الجهاز اللي بيجمع دعوات صاحبه */
 
@@ -2559,27 +2702,64 @@ var ATIInv = (function () {
   }
   var COLORS = {
     teal: ["#0f766e", "#134e4a"], gold: ["#8a6a1f", "#4a3510"],
-    rose: ["#9d174d", "#4c0519"], navy: ["#1e3a8a", "#0b1f3a"]
+    rose: ["#9d174d", "#4c0519"], navy: ["#1e3a8a", "#0b1f3a"],
+    blue: ["#5b7c99", "#33475b"], sage: ["#7f9377", "#33422f"]
   };
   function FLOWER(c) { return '<svg class="bloom2" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="' + c + '" stroke-width="1.8"><path d="M10 30c14 0 22-8 24-22M10 48c20 0 32-12 36-34M10 66c26 0 42-16 48-46"/><circle cx="16" cy="16" r="4"/></g></svg>'; }
   var BLOOM = '<svg class="bloom" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="#c2708a" stroke-width="1.6">'
     + '<path d="M2 40c18 0 30-12 34-30M2 58c24 0 40-16 44-42M2 76c30 0 52-22 58-58"/></g></svg>';
 
+  var LIGHT = { s10: 1, s11: 1, s12: 1, s13: 1, s14: 1, s15: 1, s16: 1, s17: 1, s18: 1, s19: 1, s20: 1, s21: 1 };
+  var MOTIF = {
+    s16: '<svg viewBox="0 0 80 40" width="74" height="38" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M46 8a12 12 0 100 24 9 9 0 010-24z"/><circle cx="20" cy="12" r="2"/><circle cx="14" cy="24" r="1.4"/><circle cx="27" cy="30" r="1.6"/><path d="M66 10l1.6 3.4 3.4 1.6-3.4 1.6L66 20l-1.6-3.4L61 15l3.4-1.6z"/></svg>',
+    s17: '<svg viewBox="0 0 300 26" width="100%" height="26" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M0 13h40M260 13h40"/><path d="M52 13c6-8 16-8 20 0-4 8-14 8-20 0z"/><path d="M228 13c6-8 16-8 20 0-4 8-14 8-20 0z"/><path d="M120 13c8-10 24-10 30 0-6 10-22 10-30 0z"/><path d="M150 4v18"/><circle cx="92" cy="13" r="2"/><circle cx="208" cy="13" r="2"/></svg>',
+    s18: '<svg viewBox="0 0 60 60" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1"><path d="M30 4l7 7 10-1 3 9 8 5-3 9 3 9-8 5-3 9-10-1-7 7-7-7-10 1-3-9-8-5 3-9-3-9 8-5 3-9 10 1z"/><path d="M30 18l5 5 7-1 2 6 5 4-2 6 2 6-5 4-2 6-7-1-5 5-5-5-7 1-2-6-5-4 2-6-2-6 5-4 2-6 7 1z" opacity=".55"/></svg>',
+    s19: '<svg viewBox="0 0 60 60" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M30 54c-10-4-16-12-16-22 0-4 1-8 3-11"/><path d="M30 54c10-4 16-12 16-22 0-4-1-8-3-11"/><path d="M22 26l-5-4M20 34l-6-3M21 42l-6-1M38 26l5-4M40 34l6-3M39 42l6-1"/><path d="M30 12l3 6 6 1-4 5 1 6-6-3-6 3 1-6-4-5 6-1z"/></svg>',
+    s20: '<svg viewBox="0 0 80 40" width="66" height="34" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="31" cy="20" r="11"/><circle cx="49" cy="20" r="11"/><path d="M31 9l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" opacity=".5"/></svg>',
+    s21: '<svg viewBox="0 0 80 40" width="70" height="34" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M22 32h36M26 32V20h28v12"/><path d="M40 20V14"/><path d="M40 14c2-4 6-4 7 0-3 1-5 1-7 0z"/><circle cx="14" cy="12" r="1.6"/><circle cx="68" cy="18" r="1.6"/><circle cx="20" cy="6" r="1.2"/><circle cx="62" cy="7" r="1.2"/></svg>'
+  };
+  function sprig(col) {
+    return '<svg viewBox="0 0 100 100" width="100" height="100" fill="none" stroke="' + col + '" stroke-width="1.1">'
+      + '<path d="M6 94C22 78 30 58 30 40c0-12 4-22 10-30"/>'
+      + '<path d="M30 62c-8-2-14-8-16-16 9 0 15 4 18 10"/>'
+      + '<path d="M30 44c-7-4-10-11-10-19 8 2 13 7 14 14"/>'
+      + '<path d="M38 30c-3-8-2-15 2-22 6 5 8 12 6 19"/>'
+      + '<path d="M46 78c8-1 14-6 18-13-9-1-15 2-19 8"/>'
+      + '<circle cx="52" cy="22" r="3"/><circle cx="58" cy="30" r="2.2"/><circle cx="46" cy="14" r="2.2"/>'
+      + '<path d="M58 24c4-4 9-5 14-4-2 5-6 8-11 8"/>'
+      + '</svg>';
+  }
   function cardHtml(d) {
-    var st = /^s[1-9]$/.test(d.s || "") ? d.s : "s1";
+    var st = /^s([1-9]|1[0-9]|2[01])$/.test(d.s || "") ? d.s : "s1";
     var c = COLORS[d.c] || COLORS.teal;
     var when = [niceDate(d.d), niceTime(d.h)].filter(Boolean).join(" — ");
     var days = daysLeft(d.d);
+    var light = !!LIGHT[st];
+    var names = esc(d.n || "الاسم هنا");
+    if (light) names = names.replace(/\s+و\s+/, ' <span class="amp">و</span> ');
     var orn = st === "s3" ? '<span class="bloom tl">' + BLOOM + '</span><span class="bloom br">' + BLOOM + '</span>'
-      : (st === "s9" ? '<span class="bloom2 tl">' + FLOWER('#c69a5e') + '</span><span class="bloom2 br">' + FLOWER('#c69a5e') + '</span>' : "");
-    return '<div class="icard ' + st + '" style="--ic1:' + c[0] + ';--ic2:' + c[1] + '">' + orn
+      : (st === "s9" ? '<span class="bloom2 tl">' + FLOWER('#c69a5e') + '</span><span class="bloom2 br">' + FLOWER('#c69a5e') + '</span>'
+      : (st === "s10" || st === "s14" || st === "s13"
+        ? (function (col) {
+            return '<span class="orn-c tl">' + sprig(col) + '</span><span class="orn-c tr">' + sprig(col) + '</span>'
+              + '<span class="orn-c bl">' + sprig(col) + '</span><span class="orn-c br">' + sprig(col) + '</span>';
+          })(st === "s10" ? "#b9a06a" : (st === "s14" ? "#8fa585" : "#93aec6"))
+        : (st === "s15" ? '<span class="bloom2 tl">' + FLOWER('#e0a9a9') + '</span><span class="bloom2 br">' + FLOWER('#e0a9a9') + '</span>' : "")));
+    var mono = st === "s11" ? '<div class="mono">' + FLOWER('#c98a92').replace('class="bloom2"', 'width="44" height="44"') + '</div>' : "";
+    var motif = MOTIF[st] ? ('<div class="motif">' + MOTIF[st] + '</div>') : "";
+    var crest = st === "s19" ? '<div class="crest">CLASS OF ' + esc(String((d.d || "").slice(0, 4) || new Date().getFullYear())) + '</div>' : "";
+    var dateRow = (when ? '<div class="dt">' + esc(when) + '</div>' : '')
+      + (days !== null ? '<div class="cd">' + (days > 0 ? "باقي " + arNum(days) + " يوم" : (days === 0 ? "النهاردة" : "")) + '</div>' : '')
+      + (d.p ? '<div class="pl">' + esc(d.p) + '</div>' : '');
+    return '<div class="icard ' + st + (light ? " lt" : "") + '" style="--ic1:' + c[0] + ';--ic2:' + c[1] + '">' + orn
       + '<div class="kick">دعوة</div>'
-      + '<div class="nm">' + esc(d.n || "الاسم هنا") + '</div>'
+      + mono
+      + motif
+      + '<div class="nm">' + names + '</div>'
+      + crest
       + '<div class="occ">' + esc(d.t || "مناسبة") + '</div>'
       + '<div class="rule"></div>'
-      + (when ? '<div class="dt">' + esc(when) + '</div>' : '')
-      + (days !== null ? '<div class="cd">' + (days > 0 ? "باقي " + arNum(days) + " يوم" : (days === 0 ? "النهاردة" : "")) + '</div>' : '')
-      + (d.p ? '<div class="pl">' + esc(d.p) + '</div>' : '')
+      + (light ? '<div class="info">' + dateRow + '</div>' : dateRow)
       + (d.m ? '<div class="ms">' + esc(d.m) + '</div>' : '')
       + '<div class="ft">ATI TECHNOLOGIES</div>'
       + '</div>';
@@ -2632,7 +2812,7 @@ var ATIInv = (function () {
       state.cur = { id: j.id, mk: j.mk, links: j.links };
       showLinks(j.links);
       renderMine();
-      msg("الدعوة اتعملت. اللينك تحت هو الدعوة نفسها — ابعته على واتساب أو تليجرام، واللي يفتحه يشوفها ويرد من غير حساب.", "ok");
+      msg("الدعوة اتنشرت على طول. اللينك تحت هو الدعوة نفسها — ابعته على واتساب أو تليجرام، واللي يفتحه يشوفها ويرد من غير حساب.", "ok");
     } catch (e) {
       var code = (e && e.error) || "fail";
       var text = code === "storage_not_configured" ? "التخزين مش متظبط على السيرفر. جرّب تاني بعد شوية."
@@ -2696,13 +2876,42 @@ var ATIInv = (function () {
     }
   }
 
+  function piTok() { try { return sessionStorage.getItem("ati.pitoken") || ""; } catch (e) { return ""; } }
+  async function loadMine() {
+    var tk = piTok();
+    if (!tk) { state.remote = null; renderMine(); return; }
+    try {
+      var r = await fetch("/api/invite?mine=1", { headers: { Authorization: "Bearer " + tk }, cache: "no-store" });
+      var j = await r.json();
+      if (r.ok && j.ok !== false && j.list) { state.remote = j.list; }
+      else { state.remote = null; }
+    } catch (e) { state.remote = null; }
+    renderMine();
+  }
   function renderMine() {
-    var arr = mine();
     var box = $("invMine");
     if (!box) return;
+    var local = mine();
     var own = (String((typeof state !== "undefined" && state.user) || "").toLowerCase() === "saaid1984")
-      ? '<button class="inv-mini" type="button" style="margin-top:10px" onclick="location.hash=\'owner\'">إدارة الموقع</button>' : '';
-    if (!arr.length) { box.innerHTML = '<p class="inv-msg">مفيش دعوات لسه. اعمل واحدة فوق وبتتحفظ هنا وفي السيرفر.</p>' + own; return; }
+      ? '<button class="inv-mini" type="button" style="margin-top:10px" onclick="atiGo(\'owner\')">إدارة الموقع</button>' : '';
+    var rows = state.remote;
+    if (rows && rows.length) {
+      box.innerHTML = '<p class="inv-note" style="text-align:start">دعواتك على حسابك في Pi — بتظهر على أي موبايل تدخل منه.</p>' + rows.map(function (x) {
+        var lk = local.filter(function (y) { return y.id === x.id; })[0] || {};
+        var c = x.counts || {};
+        var dash = lk.mk ? ("dash/" + x.id + "/" + lk.mk) : ("dash/" + x.id);
+        return '<div class="inv-item"><b>' + esc(x.n || x.t || "دعوة") + '</b>'
+          + '<span class="inv-tag">' + ((c.persons || 0) + " فرد") + '</span>'
+          + '<button class="inv-mini" type="button" onclick="atiGo(\'i/' + esc(x.id) + '\')">فتح</button>'
+          + '<button class="inv-mini" type="button" onclick="atiGo(\'' + dash + '\')">اللوحة</button></div>';
+      }).join("") + own;
+      return;
+    }
+    var arr = local;
+    if (!arr.length) {
+      box.innerHTML = '<p class="inv-msg">' + (piTok() ? "مفيش دعوات على حسابك لسه. اعمل واحدة فوق." : "سجّل دخول بحساب Pi عشان دعواتك تتحفظ على حسابك وتظهر على أي موبايل.") + '</p>' + own;
+      return;
+    }
     box.innerHTML = arr.map(function (x, i) {
       return '<div class="inv-item"><b>' + esc(x.n || x.t) + '</b>'
         + '<span class="inv-tag">منشورة</span>'
@@ -2714,11 +2923,23 @@ var ATIInv = (function () {
   function boot() {
     document.addEventListener("click", function (e) {
       var t = e.target.closest ? e.target.closest("[data-occ]") : null;
-      if (t) { state.occ = t.getAttribute("data-occ"); Array.prototype.forEach.call(document.querySelectorAll("[data-occ]"), function (b) { b.classList.toggle("on", b === t); }); render(); return; }
+      if (t) {
+        state.occ = t.getAttribute("data-occ");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-occ]"), function (b) { b.classList.toggle("on", b === t); });
+        var SUG = { "زفاف": "s10", "خطوبة": "s20", "عيد ميلاد": "s21", "عقيقة": "s16", "سبوع": "s16", "افتتاح": "s12", "حنة": "s17", "عقد قران": "s18", "تخرج": "s19", "عزومة": "s12" };
+        var sug = SUG[state.occ];
+        if (sug) {
+          state.style = sug;
+          var dfl = { s10: "gold", s11: "rose", s12: "gold", s13: "blue", s14: "sage", s15: "rose", s16: "sage", s17: "sage", s18: "gold", s19: "gold", s20: "rose", s21: "gold" }[sug];
+          if (dfl) state.color = dfl;
+          Array.prototype.forEach.call(document.querySelectorAll("[data-st]"), function (b) { b.classList.toggle("on", b.getAttribute("data-st") === sug); });
+        }
+        render(); return;
+      }
       var s = e.target.closest ? e.target.closest("[data-st]") : null;
       if (s) {
         state.style = s.getAttribute("data-st");
-        var dflt = { s2: "gold", s7: "teal", s8: "gold", s9: "gold" }[state.style];
+        var dflt = { s2: "gold", s7: "teal", s8: "gold", s9: "gold", s10: "gold", s11: "rose", s12: "gold", s13: "blue", s14: "sage", s15: "rose", s16: "sage", s17: "sage", s18: "gold", s19: "gold", s20: "rose", s21: "gold" }[state.style];
         if (dflt) {
           state.color = dflt;
         } Array.prototype.forEach.call(document.querySelectorAll("[data-st]"), function (b) { b.classList.toggle("on", b === s); }); render(); return; }
@@ -2749,12 +2970,12 @@ var ATIInv = (function () {
     $("invPay").addEventListener("click", publish);
     $("invAddGuests").addEventListener("click", addGuests);
     $("invOpenDash").addEventListener("click", function () { var c = cur(); if (c) atiGo("dash/" + c.id + "/" + c.mk); else gmsg("اعمل الدعوة الأول.", "err"); });
-    render(); renderMine();
+    render(); renderMine(); loadMine();
   }
 
   function open() { atiGo("invite"); }
   function close() { atiClose(); }
-  function show() { $("invOverlay").classList.remove("hide"); render(); renderMine(); }
+  function show() { $("invOverlay").classList.remove("hide"); render(); renderMine(); loadMine(); }
   function hide() { $("invOverlay").classList.add("hide"); }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
@@ -2866,7 +3087,7 @@ var ATIGuest = (function () {
       });
       var j = await r.json();
       if (!r.ok || j.ok === false) throw j;
-      remember(id, { name: name, coming: coming, pax: pax });
+      remember(id, { name: name, coming: coming, pax: pax, gid: (j.guest && j.guest.gid) || "" });
       await load(id, side);
       var note = document.createElement("p");
       note.className = "inv-msg ok";
@@ -2915,13 +3136,16 @@ var ATIDash = (function () {
     show();
     body('<div class="inv-card"><p class="own-empty">بنجيب الأرقام…</p></div>');
     try {
-      var r = await fetch("/api/invite?manage=" + encodeURIComponent(id) + "&k=" + encodeURIComponent(mk), { cache: "no-store" });
+      var url = "/api/invite?manage=" + encodeURIComponent(id) + (mk ? ("&k=" + encodeURIComponent(mk)) : "");
+      var hd = {};
+      try { var tk = sessionStorage.getItem("ati.pitoken"); if (tk) hd.Authorization = "Bearer " + tk; } catch (e) {}
+      var r = await fetch(url, { headers: hd, cache: "no-store" });
       var j = await r.json();
       if (!r.ok || j.ok === false) throw j;
-      data = j; data.__mk = mk;
+      data = j; data.__mk = mk || "";
       render();
     } catch (e) {
-      body('<div class="inv-card"><p class="own-empty">مقدرناش نفتح اللوحة. المفتاح مش صح أو الدعوة مش موجودة.</p></div>');
+      body('<div class="inv-card"><p class="own-empty">مقدرناش نفتح اللوحة. لازم تكون صاحب الدعوة أو داخل بحسابك في Pi.</p></div>');
     }
   }
 
@@ -2942,8 +3166,12 @@ var ATIDash = (function () {
           + '</div>'
         : '')
       + '<p class="inv-note" style="text-align:start">استخدمت ' + (c.total || 0) + ' من ' + cap + '</p>'
+      + ((cap - (c.total || 0) <= 10 && (c.total || 0) < cap)
+        ? '<p class="inv-note" style="text-align:start;color:#ffb07a"><b>فاضل ' + toAr(Math.max(0, cap - (c.total || 0))) + ' أفراد في الحد المجاني.</b> بعد كده الردود بتقف لحد ما الخطة المدفوعة تتفتح.</p>'
+        : ((c.total || 0) >= cap ? '<p class="inv-note" style="text-align:start;color:#ffb07a"><b>وصلت للحد المجاني (' + toAr(cap) + ').</b> الردود الجديدة بتتقفل لحد ما الخطة المدفوعة تتفتح.</p>' : ''))
       + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIDash.csv()">نزّل CSV للإكسل</button>'
-      + '<button class="inv-btn" type="button" onclick="ATIDash.reload()">حدّث الأرقام</button></div></div>';
+      + '<button class="inv-btn" type="button" onclick="ATIDash.reload()">حدّث الأرقام</button></div>'
+      + '</div>';
 
     var base = location.origin + location.pathname.replace(/index\.html$/, "");
     var one = base + "#i/" + data.inv.id;
@@ -2960,7 +3188,7 @@ var ATIDash = (function () {
         + '<div class="inv-row2"><button class="inv-btn inv-btn-line" type="button" onclick="ATIDash.copy(\'' + esc(one) + '\')">انسخ اللينك</button>'
         + '<button class="inv-btn" type="button" onclick="window.open(\'' + esc(one) + '\',\'_blank\')">افتح الدعوة</button></div>';
     }
-    html += '<p class="inv-note" style="text-align:start;margin-top:10px">' + (data.inv.price ? ("السعر اللي محدده: " + esc(String(data.inv.price))) : "السعر لسه متحددش من إدارة الموقع.") + '</p>';
+    html += '<p class="inv-note" style="text-align:start;margin-top:10px">خدمة مدفوعة — السعر هيتحدد لما محافظ Pi تشتغل. النشر دلوقتي مجاني.</p>';
     html += '</div>';
 
     html += '<div class="inv-card"><h3>المدعوين</h3>';
@@ -3119,15 +3347,11 @@ var ATIOwner = (function () {
     var html = '<div class="own-empty" style="padding:0 0 10px">' + list.length + ' دعوة</div>';
     html += list.map(function (x) {
       var c = x.counts || {};
-      var st = x.state === "approved" ? "معتمدة" : (x.price ? "متسعّرة" : "جديدة");
+      var st = "منشورة";
       return '<div class="own-row"><div class="who"><b>' + esc(x.n || "—") + '</b>'
         + '<small>من: ' + esc(x.by || "من غير حساب") + ' · ' + esc(x.t || "مناسبة") + ' · ' + esc(x.d || "من غير تاريخ") + '</small>'
         + '<small>' + [askText(x), "هيحضروا " + (c.persons || 0) + " فرد", "مردوش " + (c.wait || 0), st, x.price ? esc(x.price) : ""].filter(Boolean).join(" · ") + '</small>'
-        + '<div style="display:flex;gap:6px;margin-top:6px">'
-        + '<input class="inv-link" style="padding:6px;font-size:12px" id="pr_' + esc(x.id) + '" value="' + esc(x.price || "") + '" placeholder="السعر">'
-        + '<button class="inv-mini" type="button" onclick="ATIOwner.setPrice(\'' + esc(x.id) + '\', document.getElementById(\'pr_' + esc(x.id) + '\').value, \'priced\')">حفظ</button>'
-        + '<button class="inv-mini" type="button" onclick="ATIOwner.setPrice(\'' + esc(x.id) + '\', document.getElementById(\'pr_' + esc(x.id) + '\').value, \'approved\')">اعتماد</button>'
-        + '</div></div>'
+        + '</div>'
         + '<button class="inv-mini" type="button" onclick="ATIOwner.exportCsv(\'' + esc(x.id) + '\')">CSV</button>'
         + '<button class="inv-mini" type="button" onclick="location.hash=\'i/' + esc(x.id) + '\'">فتح</button></div>';
     }).join("");
@@ -3169,6 +3393,7 @@ var ATIOwner = (function () {
   return { open: open, close: close, load: load, hide: hide, exportCsv: exportCsv, verify: verify, setPrice: setPrice };
 })();
 
+
 /* ===== التوجيه: #invite و #i/<id>[/g|b] و #dash/<id>/<mk> و #owner ===== */
 var ATIRouter = (function () {
   function parts() {
@@ -3180,15 +3405,15 @@ var ATIRouter = (function () {
     var p = parts(), k = p[0] || "";
     var ts = document.getElementById("toolScreen");
     if (k === "invite") {
-      ATIGuest.hide(); ATIDash.hide(); ATIOwner.hide();
+      ATIGuest.hide(); ATIDash.hide(); ATIOwner.hide(); 
       if (ts) ts.classList.remove("open");
       ATIInv.show(); return;
     }
     ATIInv.hide();
     if (k === "i" && p[1]) { ATIDash.hide(); ATIOwner.hide(); ATIGuest.load(p[1], p[2] || ""); return; }
-    if (k === "dash" && p[1] && p[2]) { ATIGuest.hide(); ATIOwner.hide(); ATIDash.load(p[1], p[2]); return; }
+    if (k === "dash" && p[1] && p[2]) { ATIGuest.hide(); ATIOwner.hide();  ATIDash.load(p[1], p[2]); return; }
     if (k === "owner") { ATIGuest.hide(); ATIDash.hide(); ATIOwner.load(); return; }
-    ATIGuest.hide(); ATIDash.hide(); ATIOwner.hide();
+    ATIGuest.hide(); ATIDash.hide(); ATIOwner.hide(); 
   }
   return { owns: owns, show: show, parts: parts };
 })();
@@ -3213,6 +3438,180 @@ window.addEventListener("hashchange", function () { try { renderRoute(); } catch
 })();
 </script>
 
+
+
+<!-- ===== استلم باي تست (تيست نت بس) ===== -->
+<style>
+.clm-overlay{position:fixed;inset:0;z-index:82;background:var(--bg);overflow:auto;padding:14px 14px 40px}
+.clm-overlay.hide{display:none}
+.clm-top{display:flex;align-items:center;gap:10px;margin:4px 0 12px}
+.clm-top h2{font-size:17px;margin:0;flex:1;font-weight:800}
+.clm-x{border:1px solid var(--line);background:var(--card);color:var(--ink);width:34px;height:34px;border-radius:50%;font-size:15px;font-family:inherit;line-height:1}
+.clm-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 16px;box-shadow:var(--sh)}
+.clm-sub{margin:0 0 14px;color:var(--muted);font-size:13.5px;line-height:1.9}
+.clm-who{display:none;margin:0 0 12px;padding:9px 11px;border:1px dashed var(--line);border-radius:12px;font-size:12px;color:var(--muted);direction:ltr;text-align:left;word-break:break-all}
+.clm-who.on{display:block}
+.clm-btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;font-family:inherit;background:var(--accent);color:#fff}
+.clm-btn[disabled]{opacity:.6}
+.clm-msg{display:none;margin:12px 0 0;font-size:13px;line-height:1.9;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.02)}
+.clm-msg.on{display:block}
+.clm-msg.ok{border-color:rgba(16,185,129,.45);background:rgba(16,185,129,.10)}
+.clm-msg.err{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.10)}
+.clm-msg.warn{border-color:rgba(245,158,11,.45);background:rgba(245,158,11,.10)}
+.clm-txid{margin-top:9px;padding:9px;border-radius:10px;background:rgba(0,0,0,.06);border:1px solid var(--line);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;direction:ltr;text-align:left;word-break:break-all}
+.clm-diag{margin-top:8px;padding:7px 9px;border-radius:8px;background:rgba(0,0,0,.06);border:1px dashed var(--line);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.6;direction:ltr;text-align:left;word-break:break-all;opacity:.95}
+</style>
+
+<div class="clm-overlay hide" id="clmOverlay">
+  <div class="clm-top">
+    <h2>استلم باي تست</h2>
+    <button class="clm-x" type="button" onclick="ATIClaim.close()">✕</button>
+  </div>
+  <div class="clm-card">
+    <p class="clm-sub">اضغط استلام، وهيوصلك ١ باي تجريبي على حساب Pi بتاعك. الدفعة على التيست نتوورك، ومفيش أي فلوس حقيقية.</p>
+    <div class="clm-who" id="clmWho"></div>
+    <button class="clm-btn" id="clmGo" type="button">استلام</button>
+    <div class="clm-msg" id="clmMsg"></div>
+  </div>
+</div>
+
+<script>
+/* ATI — استلام باي تست: نفس استدعاء /api/claim بالظبط، والـ uid بييجي من توكن Pi بس. */
+var ATIClaim = (function () {
+  var AMOUNT = 1;
+  var busy = false, done = false;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function diag(status, code, raw) {
+    var head = "HTTP " + (status === 0 || status == null ? "-" : status) + (code ? " · " + code : "");
+    var out = '<div class="clm-diag" dir="ltr">' + esc(head) + "</div>";
+    if (raw) out += '<div class="clm-diag" dir="ltr">' + esc(String(raw).slice(0, 160)) + "</div>";
+    return out;
+  }
+  var ERR = {
+    pi_unavailable: ["افتح الصفحة دي جوه Pi Browser عشان تقدر تستلم.", "warn"],
+    not_signed_in: ["الدخول ما تمّش. جرّب تاني.", "err"],
+    uid_mismatch: ["الطلب مش مطابق لحسابك. جرّب تاني من الأول.", "err"],
+    insufficient_balance: ["محفظة التطبيق مفيهاش رصيد كفاية دلوقتي. جرّب تاني بعد شوية.", "warn"],
+    not_testnet_payment: ["الشبكة مش تيست نتوورك، فالدفعة اتلغت.", "err"],
+    not_testnet_project: ["الإرسال مقفول على المشروع ده.", "err"],
+    mainnet_blocked: ["الإرسال مقفول على المشروع ده.", "err"],
+    sdk_unavailable: ["السيرفر مش جاهز دلوقتي. جرّب تاني بعد شوية.", "warn"],
+    payout_failed: ["ما تمّتش. جرّب تاني.", "err"],
+    app_address: ["الصفحة دي لازم تتفتح من عنوان التطبيق: <bdi dir=\"ltr\">atitechnologies-testnet.vercel.app</bdi>", "warn"]
+  };
+  function show(text, cls, extra) {
+    var m = $("clmMsg");
+    m.className = "clm-msg on" + (cls ? " " + cls : "");
+    m.innerHTML = "<div>" + text + "</div>" + (extra || "");
+  }
+  function clearMsg() { var m = $("clmMsg"); m.className = "clm-msg"; m.innerHTML = ""; }
+  function setWho(name, uid) {
+    var w = $("clmWho");
+    if (!name && !uid) { w.className = "clm-who"; w.textContent = ""; return; }
+    w.className = "clm-who on";
+    w.textContent = (name ? "@" + name : "") + (uid ? (name ? " · " : "") + uid : "");
+  }
+  function lock(on) {
+    busy = on;
+    var b = $("clmGo");
+    b.disabled = on;
+    b.textContent = on ? "بنبعت…" : (done ? "استلم تاني" : "استلام");
+  }
+  function fail(j, status, raw) {
+    var code = (j && j.error) || "payout_failed";
+    var e = ERR[code] || ERR.payout_failed;
+    var extra = "";
+    if (code === "insufficient_balance" && j && typeof j.balance === "number") {
+      extra = '<div style="margin-top:8px;font-size:12px;opacity:.85">الرصيد الحالي: ' + j.balance + " Pi</div>";
+    }
+    var detail = raw || (j && j.message) || "";
+    if (j && j.step && detail) detail = j.step + ": " + detail;
+    show(e[0], e[1], extra + diag(status, code, detail));
+  }
+  function post(token) {
+    return fetch("/api/claim", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({})
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) { j = null; }
+        return { status: r.status, body: j || {}, notJson: j === null, raw: t };
+      });
+    }).catch(function (e) {
+      return { status: 0, body: {}, notJson: true, raw: "fetch failed: " + String((e && e.message) || e) };
+    });
+  }
+  async function claim() {
+    if (busy) return;
+    clearMsg();
+    if (!(window.Pi && typeof window.Pi.authenticate === "function")) {
+      show(ERR.pi_unavailable[0], "warn", diag(0, "no_pi_sdk"));
+      return;
+    }
+    lock(true);
+    try {
+      var sandbox = (typeof ATI_CONFIG !== "undefined") ? !!ATI_CONFIG.sandbox : true;
+      await Pi.init({ version: "2.0", sandbox: sandbox });
+      var auth = await Pi.authenticate(["username", "payments", "wallet_address"], function (p) { console.log("incomplete", p); });
+      var token = auth && auth.accessToken;
+      if (!token) { show(ERR.not_signed_in[0], "err", diag(0, "no_access_token")); return; }
+      var me = (auth && auth.user) || {};
+      setWho(me.username || "", me.uid || "");
+      var out = await post(token);
+      if (out.notJson) { show(ERR.app_address[0], ERR.app_address[1], diag(out.status, "non-JSON reply", out.raw)); return; }
+      var j = out.body || {};
+      if (out.status === 200 && j.ok) {
+        done = true;
+        show("تم ✓ اتبعتلك " + AMOUNT + " Pi على حسابك" + (me.username ? " @" + me.username : "") + ".", "ok",
+          '<div class="clm-txid">txid: ' + esc(String(j.txid || "")) + "</div>");
+      } else {
+        fail(j, out.status);
+      }
+    } catch (e) {
+      var c = (e && (e.error || e.message)) || "";
+      if (c === "cancelled") show("اتلغى الدخول.", "warn", diag(0, "cancelled"));
+      else fail({ error: "payout_failed" }, 0, "exception: " + (c || "unknown"));
+    } finally {
+      lock(false);
+    }
+  }
+  /* زرار الرجوع بتاع الموبايل: بنحط حالة في الهيستوري وقت الفتح،
+     فالرجوع بيقفل الشاشة وبس ومش بيخرج من الموقع. */
+  var pushed = false;
+  function hide() { var o = $("clmOverlay"); if (o) o.classList.add("hide"); }
+  function open() {
+    var o = $("clmOverlay");
+    if (!o || !o.classList.contains("hide")) return;
+    o.classList.remove("hide");
+    if (!pushed) {
+      try { history.pushState({ atiClaim: 1 }, "", location.href); pushed = true; } catch (e) { pushed = false; }
+    }
+  }
+  function close() {
+    var o = $("clmOverlay");
+    if (!o || o.classList.contains("hide")) return;
+    hide();
+    if (pushed) { pushed = false; try { history.back(); } catch (e) {} }
+  }
+  window.addEventListener("popstate", function () {
+    var o = document.getElementById("clmOverlay");
+    if (o && !o.classList.contains("hide")) { o.classList.add("hide"); pushed = false; }
+  });
+  var b = $("clmGo");
+  if (b) b.addEventListener("click", claim);
+  return { open: open, close: close, claim: claim };
+})();
+function openClaim() { ATIClaim.open(); }
+</script>
 <script>
 /* عناوين الخدمات المدفوعة في قاموس الترجمة */
 try {
