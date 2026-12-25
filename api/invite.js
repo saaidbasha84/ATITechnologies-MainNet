@@ -251,7 +251,7 @@ module.exports = async function handler(req, res) {
         return U.send(res, 200, {
           ok: true, build: BUILD, cap: freeCap(),
           inv: { id: meta.id, data: meta.data, at: meta.at, pub: meta.pub, mode: meta.mode || "all", capG: meta.capG || 0, capB: meta.capB || 0, want: meta.want || "", price: meta.price || "", state: meta.state || "" },
-          guests: guests.map(function (g) { return { gid: g.gid, n: g.n, ph: g.ph || "", side: g.side || "", rsvp: g.rsvp, pax: g.pax || 1, meal: g.meal || "", at: g.at, upd: g.upd || g.at }; }),
+          guests: guests.map(function (g) { return { gid: g.gid, n: g.n, ph: g.ph || "", side: g.side || "", rsvp: g.rsvp, pax: g.pax || 1, meal: g.meal || "", att: g.att || 0, at: g.at, upd: g.upd || g.at }; }),
           counts: counts(guests, await countOpens(id))
         });
       }
@@ -305,6 +305,23 @@ module.exports = async function handler(req, res) {
         ok: true, build: BUILD, id: id, mk: mk, cap: freeCap(),
         mode: mode, capG: meta.capG, capB: meta.capB, want: meta.want || "", links: links
       });
+    }
+
+    if (action === "scan") {
+      const sid = U.str(body.id, 40);
+      if (!/^[a-z0-9]{4,40}$/.test(sid)) return U.send(res, 400, { ok: false, error: "bad_id", build: BUILD });
+      const smeta = await blobGet("v3/" + sid + "/m.json");
+      if (!smeta) return U.send(res, 404, { ok: false, error: "not_found", build: BUILD });
+      const smk = U.str(body.mk, 60);
+      if (!(smk && sha(smk).slice(0, 32) === smeta.mk)) return U.send(res, 403, { ok: false, error: "bad_key", build: BUILD });
+      const sgid = U.str(body.gid, 40);
+      if (!/^[a-z0-9]{4,40}$/.test(sgid)) return U.send(res, 400, { ok: false, error: "bad_guest", build: BUILD });
+      const sg = await blobGet("v3/" + sid + "/g/" + sgid + ".json");
+      if (!sg) return U.send(res, 404, { ok: false, error: "guest_not_found", build: BUILD });
+      const already = !!sg.att;
+      if (!already) { sg.att = Date.now(); await blobPut("v3/" + sid + "/g/" + sgid + ".json", JSON.stringify(sg)); }
+      const sall = await loadGuests(sid);
+      return U.send(res, 200, { ok: true, build: BUILD, already: already, guest: { gid: sgid, n: sg.n, pax: sg.pax || 1 }, counts: counts(sall, 0) });
     }
 
     if (action === "admin-set") {
@@ -399,6 +416,7 @@ module.exports = async function handler(req, res) {
         side: side || (prev && prev.side) || "",
         rsvp: coming, pax: coming === 1 ? pax : 0,
         meal: U.str(body.meal, 20) || (prev && prev.meal) || "",
+        att: (prev && prev.att) || 0,
         at: (prev && prev.at) || Date.now(), upd: Date.now()
       };
       await blobPut("v3/" + id + "/g/" + gid + ".json", JSON.stringify(rec));
